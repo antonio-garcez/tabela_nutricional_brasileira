@@ -13,6 +13,9 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   url_launcher: ^6.3.2
+  sqflite: ^2.3.0
+  path: ^1.9.0
+  path_provider: ^2.1.2
 
 dev_dependencies:
   flutter_test:
@@ -25,3 +28,4 @@ flutter:
     - assets/logo_512.png
     - assets/logo_1024.png
     - assets/logo_antmob.png
+    - assets/alimentos.db

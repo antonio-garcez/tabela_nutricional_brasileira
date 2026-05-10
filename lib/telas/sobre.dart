@@ -99,7 +99,7 @@ class TelaSobre extends StatelessWidget {
         border: Border.all(color: const Color(0xFFF3F4F6)),
       ),
       child: const Text(
-        'Este app foi feito para descomplicar o acesso a informações nutricionais. Aqui você encontra dados confiáveis sobre alimentos consumidos no Brasil, organizados de forma prática e sempre atualizados. Seja para estudar, trabalhar ou cuidar da saúde, a informação certa está ao seu alcance.',
+        'Fonte: Tabela Brasileira de Composição de Alimentos (TBCA). Universidade de São Paulo (USP). Centro de Pesquisa em Alimentos (FoRC). Versão 7.3. São Paulo, 2025. Acesso em: mai. 2026. Disponível em http://www.fcf.usp.br/tbca.',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 14, color: Cores.textSecondary, height: 1.6),
       ),

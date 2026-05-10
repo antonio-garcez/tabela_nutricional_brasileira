@@ -1,10 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:tabela_nutricional_brasileira/telas/configuracoes.dart';
 import 'package:tabela_nutricional_brasileira/telas/sobre.dart';
+import 'package:tabela_nutricional_brasileira/util/alimento_repository.dart';
 import 'package:tabela_nutricional_brasileira/util/cores.dart';
 
-class TelaInicial extends StatelessWidget {
+class TelaInicial extends StatefulWidget {
   const TelaInicial({super.key});
+
+  @override
+  State<TelaInicial> createState() => _TelaInicialState();
+}
+
+class _TelaInicialState extends State<TelaInicial> {
+  final repo = AlimentoRepository();
+  List<Map<String, dynamic>> alimentos = [];
+  bool isLoading = true;
+  Future<void> carregarAlimentos() async {
+    final data = await repo.listarAlimentos();
+    setState(() {
+      alimentos = data;
+      isLoading = false;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    carregarAlimentos();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,8 +43,6 @@ class TelaInicial extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSearchBar(),
-                const SizedBox(height: 32),
-                _buildRecentSearches(),
                 const SizedBox(height: 32),
                 _buildFavoritesSection(context),
               ],
@@ -119,7 +140,7 @@ class TelaInicial extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -148,80 +169,32 @@ class TelaInicial extends StatelessWidget {
     );
   }
 
-  // --- Buscas Recentes ---
-  Widget _buildRecentSearches() {
-    final searches = [
-      'Banana Prata',
-      'Arroz Integral cozido',
-      'Ovo mexido',
-      'Aveia em flocos',
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('BUSCAS RECENTES'),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: searches.map((text) => _buildRecentChip(text)).toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRecentChip(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0F3FF), // surface-container-low
-        border: Border.all(color: Cores.border),
-        borderRadius: BorderRadius.circular(100),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.history, size: 16, color: Cores.textSecondary),
-          const SizedBox(width: 8),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Cores.textPrimary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // --- Seção de Favoritos (Grid) ---
   Widget _buildFavoritesSection(BuildContext context) {
+    if (isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (alimentos.isEmpty) {
+      return const Text("Nenhum alimento encontrado");
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader('FAVORITOS'),
         const SizedBox(height: 16),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            // Se a tela for larga, usa 2 colunas. Se for estreita, usa 1.
-            int crossAxisCount = constraints.maxWidth > 600 ? 2 : 1;
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: alimentos.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 6),
+          itemBuilder: (context, index) {
+            final item = alimentos[index];
 
-            return GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: crossAxisCount,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 3.5, // Ajusta a altura dos cards
-              children: const [
-                FoodCard(name: 'Aveia em flocos', category: 'Cereais'),
-                FoodCard(name: 'Peito de Frango', category: 'Proteínas'),
-                FoodCard(name: 'Iogurte Grego', category: 'Laticínios'),
-                FoodCard(name: 'Brócolis Cozido', category: 'Vegetais'),
-              ],
+            return FoodCard(
+              name: item['nome'] ?? 'Sem nome',
+              category: item['grupo'] ?? 'Sem grupo',
             );
           },
         ),
@@ -253,17 +226,14 @@ class FoodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 0, // 👈 menor
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: Cores.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Cores.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.01),
+            color: Colors.black.withValues(alpha: 0.01),
             blurRadius: 2,
             offset: const Offset(0, 1),
           ),
